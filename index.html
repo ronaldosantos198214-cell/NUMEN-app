@@ -1,0 +1,2329 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+  <title>Galeria de Fotos & Vídeos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lobster&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+      background: #f8f9fa;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      min-height: 100vh;
+      padding: 16px;
+      transition: background 0.2s;
+      padding-bottom: 90px;
+    }
+    .page {
+      width: 100%;
+      max-width: 500px;
+      display: none;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .page.active { display: flex; }
+
+    /* ========== WELCOME PAGE ========== */
+    .welcome-page {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 3000;
+      padding: 20px;
+    }
+    .welcome-page.hidden { display: none; }
+    .welcome-image-container {
+      width: 100%;
+      max-width: 500px;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+    .welcome-image-container img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 16px;
+    }
+    .welcome-actions {
+      margin-top: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      width: 100%;
+    }
+    .btn-ver-vitrine {
+      background: linear-gradient(135deg, #ff6b6b, #ff8e53);
+      color: white;
+      border: none;
+      padding: 16px 40px;
+      border-radius: 40px;
+      font-weight: 800;
+      font-size: 1.2rem;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(255,107,107,0.4);
+      transition: transform 0.2s;
+      display: none;
+    }
+    .btn-ver-vitrine:hover { transform: scale(1.05); }
+    .btn-ver-vitrine.show { display: block; }
+
+    .lock-icon-btn {
+      background: rgba(0,0,0,0.1);
+      border: 1px solid rgba(0,0,0,0.3);
+      color: #333;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      transition: background 0.2s;
+    }
+    .lock-icon-btn:hover { background: rgba(0,0,0,0.2); }
+    .admin-exclusive-label {
+      color: #ff8e53;
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-top: 8px;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .admin-exclusive-label.show { opacity: 1; }
+    .admin-key-box {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+      max-width: 320px;
+      margin-top: 10px;
+    }
+    .admin-key-box.show { display: flex; }
+    .admin-key-row { display: flex; gap: 8px; }
+    .admin-key-input {
+      flex: 1;
+      padding: 12px 14px;
+      background: rgba(0,0,0,0.05);
+      border: 1px solid rgba(0,0,0,0.2);
+      border-radius: 12px;
+      color: #333;
+      font-size: 0.95rem;
+    }
+    .admin-key-input::placeholder { color: rgba(0,0,0,0.5); }
+    .admin-key-go {
+      background: #ff6b6b;
+      color: white;
+      border: none;
+      padding: 0 20px;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .admin-key-msg { color: #ff6b6b; font-size: 0.85rem; text-align: center; min-height: 18px; }
+    .admin-locked-msg { color: #fbbf24; font-size: 0.85rem; text-align: center; margin-top: 8px; }
+
+    /* ========== COVER SECTION ========== */
+    .cover-section {
+      background: white;
+      border-radius: 24px;
+      padding: 16px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+      margin-bottom: 8px;
+    }
+    .cover-image {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #e9ecef;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      color: #adb5bd;
+      font-size: 14px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    .cover-image img, .cover-image video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .subtitle {
+      font-family: 'Lobster', cursive;
+      font-size: 1.6rem;
+      margin-top: 12px;
+      font-weight: 400;
+      color: #fbd5b5;
+      -webkit-text-stroke: 1.2px #000;
+      text-stroke: 1.2px #000;
+      paint-order: stroke fill;
+      letter-spacing: 0.5px;
+      padding-left: 12px;
+      border-left: 4px solid #fbd5b5;
+      line-height: 1.3;
+      word-break: break-word;
+    }
+    .grid {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      margin: 10px 0 20px;
+    }
+    .card {
+      background: white;
+      border-radius: 20px;
+      padding: 12px 12px 16px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.04);
+      display: flex;
+      flex-direction: column;
+    }
+    .card.fixed-card {
+      border: 2px solid #fbbf24;
+      background: linear-gradient(135deg, #fffbeb 0%, white 100%);
+    }
+    .fixed-badge {
+      align-self: flex-start;
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      color: #78350f;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+    .media-area {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .thumbnails-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .thumbnail-item {
+      aspect-ratio: 1080 / 1920;
+      background: #dee2e6;
+      border-radius: 10px;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      overflow: hidden;
+      cursor: pointer;
+      position: relative;
+    }
+    .thumbnail-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .video-player-inline {
+      width: 100%;
+      max-height: 200px;
+      border-radius: 12px;
+      background: #000;
+    }
+    .image-title {
+      font-family: 'Lobster', cursive;
+      font-weight: 400;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin: 10px 0 8px;
+      font-size: 1.5rem;
+      color: #000;
+      text-align: center;
+      word-break: break-word;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    }
+    .actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 4px;
+      flex-wrap: wrap;
+    }
+    .btn-view {
+      background: #e9ecef;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 30px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: #1e1e1e;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.2s;
+      flex: 1;
+      justify-content: center;
+    }
+    .btn-view:hover { background: #dee2e6; }
+    .like-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #f3f4f6;
+      padding: 4px 12px 4px 6px;
+      border-radius: 30px;
+    }
+    .heart-btn {
+      background: transparent;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+      padding: 4px;
+      line-height: 1;
+      color: #adb5bd;
+      user-select: none;
+    }
+    .heart-btn.pink { color: #ff6b9d; }
+    .heart-btn.red { color: #e63946; }
+    .heart-btn.gold { color: #f4a261; }
+    .like-count {
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: #1e1e1e;
+      min-width: 20px;
+      text-align: center;
+    }
+
+    /* ========== COMMENTS (vertical list) ========== */
+    .comments-section {
+      width: 100%;
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .comments-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 200px;
+      overflow-y: auto;
+      padding: 4px;
+      background: #f8f9fa;
+      border-radius: 12px;
+      border: 1px solid #e9ecef;
+    }
+    .comment-item {
+      background: white;
+      border: 1px solid #e9ecef;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.88rem;
+      color: #212529;
+      word-break: break-word;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      animation: slideInComment 0.3s ease;
+    }
+    @keyframes slideInComment {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .comment-item .comment-bullet {
+      color: #f59e0b;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .comment-item .comment-text {
+      flex: 1;
+    }
+    .comment-item .comment-del {
+      background: transparent;
+      border: none;
+      color: #adb5bd;
+      cursor: pointer;
+      font-size: 1rem;
+      padding: 0 4px;
+      flex-shrink: 0;
+    }
+    .comment-item .comment-del:hover { color: #ef4444; }
+    .comments-empty {
+      text-align: center;
+      padding: 12px;
+      color: #adb5bd;
+      font-size: 0.85rem;
+      font-style: italic;
+    }
+    .comment-input-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .comment-input {
+      flex: 1;
+      padding: 10px 12px;
+      border: 1px solid #dee2e6;
+      border-radius: 20px;
+      font-size: 0.88rem;
+      background: #f8f9fa;
+      font-family: inherit;
+    }
+    .comment-add-btn {
+      background: #ff6b6b;
+      color: white;
+      border: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      font-size: 1.2rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .comment-add-btn:hover { background: #e63946; }
+    .comment-counter {
+      font-size: 0.75rem;
+      color: #6c757d;
+      text-align: right;
+      margin-top: -4px;
+    }
+
+    /* ========== BANNER ATRATIVO (Sponsored) ========== */
+    .ad-post-card {
+      background: white;
+      border-radius: 20px;
+      padding: 14px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      border: 2px dashed #fbbf24;
+      position: relative;
+    }
+    .ad-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .ad-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #f59e0b;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .ad-media-square {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-width: 320px;
+      background: #f3f4f6;
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #adb5bd;
+    }
+    .ad-media-square img, .ad-media-square video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .btn-ver-oferta {
+      background: linear-gradient(135deg, #f59e0b, #ef4444);
+      color: white;
+      border: none;
+      padding: 12px 28px;
+      border-radius: 30px;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      margin-top: 14px;
+      box-shadow: 0 4px 12px rgba(245,158,11,0.3);
+      transition: transform 0.2s;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn-ver-oferta:hover { transform: scale(1.03); }
+
+    /* ========== BOTTOM NAV BAR ========== */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background: #fbd5b5;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 12px 0;
+      box-shadow: 0 -4px 12px rgba(0,0,0,0.08);
+      z-index: 500;
+    }
+    .nav-item {
+      background: transparent;
+      border: none;
+      color: white;
+      font-size: 26px;
+      cursor: pointer;
+      padding: 8px 16px;
+      border-radius: 12px;
+      transition: background 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .nav-item:hover { background: rgba(255,255,255,0.2); }
+    .nav-item.active { background: rgba(255,255,255,0.3); }
+
+    /* ========== FOLDERS PAGE ========== */
+    .folders-table {
+      width: 100%;
+      background: white;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+    .folder-row {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-bottom: 1px solid #f3f4f6;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .folder-row:last-child { border-bottom: none; }
+    .folder-row:hover { background: #f9fafb; }
+    .folder-lock { font-size: 24px; line-height: 1; }
+    .folder-lock.available { color: #10b981; }
+    .folder-lock.unavailable { color: #ef4444; }
+    .folder-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .folder-name { font-weight: 700; font-size: 0.9rem; color: #1e1e1e; }
+    .folder-contact { font-size: 0.75rem; color: #6b7280; word-break: break-all; }
+    .folder-timer {
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 20px;
+      background: #fef3c7;
+      color: #92400e;
+      white-space: nowrap;
+    }
+    .folder-timer.expired { background: #dcfce7; color: #065f46; }
+    .folder-timer.idle { background: #f3f4f6; color: #6b7280; }
+
+    /* ========== ADMIN PAGE ========== */
+    .admin-section {
+      background: white;
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .admin-section h3 {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #1e1e1e;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .times-control { display: flex; flex-direction: column; gap: 10px; }
+    .times-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 8px;
+      align-items: center;
+      padding: 10px;
+      background: #f9fafb;
+      border-radius: 12px;
+    }
+    .times-btn {
+      background: #f59e0b;
+      color: white;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .times-btn:hover { background: #d97706; }
+    .times-btn.reset { background: #ef4444; }
+    .times-btn.reset:hover { background: #dc2626; }
+
+    .fixed-folder-admin-card {
+      background: linear-gradient(135deg, #fffbeb, #fef3c7);
+      border: 2px solid #fbbf24;
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .fixed-folder-admin-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .fixed-folder-admin-title {
+      font-weight: 800;
+      color: #78350f;
+      font-size: 0.95rem;
+    }
+    .fixed-folder-admin-status {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 20px;
+      text-transform: uppercase;
+    }
+    .fixed-folder-admin-status.completed { background: #4ade80; color: #064e3b; }
+    .fixed-folder-admin-status.pending { background: #fbbf24; color: #78350f; }
+    .fixed-folder-admin-btn {
+      background: #f59e0b;
+      color: white;
+      border: none;
+      padding: 10px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .fixed-folder-admin-btn:hover { background: #d97706; }
+
+    .ad-status-box {
+      background: #f0fdf4;
+      border: 2px solid #4ade80;
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .ad-status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .ad-status-info {
+      font-size: 0.85rem;
+      color: #065f46;
+      font-weight: 600;
+    }
+    .ad-remove-btn {
+      background: #ef4444;
+      color: white;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .ad-remove-btn:hover { background: #dc2626; }
+
+    /* ========== FORM PAGE (existing) ========== */
+    .form-container {
+      background: white;
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      width: 100%;
+    }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    label {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: #343a40;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    input[type="file"], input[type="email"], input[type="tel"], select {
+      padding: 10px;
+      background: #f8f9fa;
+      border-radius: 12px;
+      border: 1px dashed #adb5bd;
+      font-size: 0.9rem;
+    }
+    input[type="text"], textarea {
+      padding: 14px 16px;
+      border: 1px solid #dee2e6;
+      border-radius: 16px;
+      font-size: 1rem;
+      background: #f8f9fa;
+      font-family: inherit;
+    }
+    .save-btn {
+      background: #2b2d42;
+      color: white;
+      border: none;
+      padding: 16px;
+      border-radius: 30px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: background 0.2s;
+    }
+    .save-btn:hover { background: #1e1f33; }
+    .back-link {
+      text-align: center;
+      margin-top: 8px;
+      color: #495057;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+    .small-hint { font-size: 0.8rem; color: #6c757d; margin-top: 2px; }
+
+    .folders-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .folder-card {
+      background: white;
+      border-radius: 16px;
+      padding: 16px 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border: 2px solid transparent;
+      text-align: center;
+    }
+    .folder-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
+    .folder-card.completed { border-color: #4ade80; background: #f0fdf4; }
+    .folder-card.pending { border-color: #fbbf24; background: #fffbeb; }
+    .folder-icon { font-size: 2.5rem; line-height: 1; }
+    .folder-title { font-weight: 700; font-size: 0.9rem; color: #1e1e1e; }
+    .folder-status {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .folder-status.completed { background: #4ade80; color: #064e3b; }
+    .folder-status.pending { background: #fbbf24; color: #78350f; }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(4px);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal.active { display: flex; }
+    .modal-content {
+      background: white;
+      border-radius: 24px;
+      padding: 28px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.25);
+      position: relative;
+      animation: modalSlideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .modal-content-large {
+      max-width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    @keyframes modalSlideIn {
+      from { opacity: 0; transform: translateY(30px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .close-modal {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: #f3f4f6;
+      border: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      font-size: 20px;
+      cursor: pointer;
+      color: #4b5563;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+    }
+    .close-modal:hover { background: #e5e7eb; }
+
+    .lightbox {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.96);
+      z-index: 1000;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .lightbox.active { display: flex; }
+    .lightbox-content {
+      max-width: 95%;
+      max-height: 85vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .lightbox-content img, .lightbox-content video {
+      max-width: 100%;
+      max-height: 85vh;
+      object-fit: contain;
+      border-radius: 8px;
+    }
+    .close-lightbox {
+      position: absolute;
+      top: 20px;
+      right: 25px;
+      font-size: 42px;
+      color: white;
+      cursor: pointer;
+      background: none;
+      border: none;
+      font-weight: bold;
+      z-index: 1001;
+    }
+    .nav-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(255,255,255,0.2);
+      color: white;
+      border: none;
+      font-size: 3rem;
+      padding: 10px 16px;
+      cursor: pointer;
+      border-radius: 8px;
+      z-index: 1001;
+      user-select: none;
+    }
+    .nav-arrow.left { left: 10px; }
+    .nav-arrow.right { right: 10px; }
+    .media-counter {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: white;
+      background: rgba(0,0,0,0.6);
+      padding: 6px 18px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+    }
+
+    .page-title { font-size: 1.4rem; font-weight: 800; color: #1e1e1e; margin-bottom: 4px; }
+    .page-subtitle { font-size: 0.9rem; color: #6b7280; margin-bottom: 12px; }
+
+    .domain-section {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: white;
+      padding: 16px;
+      border-radius: 16px;
+      margin-bottom: 10px;
+    }
+    .domain-section h3 { color: white; margin-bottom: 12px; }
+    .domain-row { display: flex; gap: 10px; align-items: center; }
+    .domain-input {
+      flex: 1;
+      padding: 12px;
+      border-radius: 12px;
+      border: none;
+      font-size: 0.95rem;
+    }
+    .domain-btn {
+      background: white;
+      color: #059669;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .domain-btn:hover { background: #f0fdf4; }
+    .domain-status {
+      margin-top: 10px;
+      font-size: 0.85rem;
+      padding: 8px;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.2);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========== WELCOME PAGE ========== -->
+  <div id="welcomePage" class="welcome-page">
+    <button class="lock-icon-btn" id="adminLockBtn" title="Admin">🔒</button>
+    <div class="welcome-image-container">
+      <img src="https://img.ge/i/mJoCw63.png" alt="Boas-vindas">
+    </div>
+    <div class="welcome-actions">
+      <div class="admin-exclusive-label" id="adminExclusiveLabel">admin exclusive</div>
+      <div class="admin-key-box" id="adminKeyBox">
+        <div class="admin-key-row">
+          <input type="text" class="admin-key-input" id="adminKeyInput" placeholder="admin key">
+          <button class="admin-key-go" id="adminKeyGo">go</button>
+        </div>
+        <div class="admin-key-msg" id="adminKeyMsg"></div>
+      </div>
+      <div class="admin-locked-msg" id="adminLockedMsg"></div>
+      <button class="btn-ver-vitrine show" id="btnVerVitrine">✨ ver vitrine</button>
+    </div>
+  </div>
+
+  <!-- ========== HOME PAGE ========== -->
+  <div id="homePage" class="page">
+    <div class="cover-section">
+      <div class="cover-image" id="coverPreviewMain"></div>
+      <div class="subtitle" id="subtitleDisplay">Subtítulo marcante</div>
+    </div>
+    <div class="grid" id="imageGrid"></div>
+  </div>
+
+  <!-- ========== FOLDERS PAGE ========== -->
+  <div id="foldersPage" class="page">
+    <div class="page-title">📂 Pastas dos Agentes</div>
+    <div class="page-subtitle">Toque em uma pasta para acessar</div>
+    <div class="folders-table" id="foldersTable"></div>
+  </div>
+
+  <!-- ========== ADMIN PAGE ========== -->
+  <div id="adminPage" class="page">
+    <div class="page-title">⚙️ Painel Administrador</div>
+    <div class="page-subtitle">Gerencie capa, subtítulo, banners e timers</div>
+
+    <div class="admin-section domain-section">
+      <h3>🌐 Domínio e Ativação</h3>
+      <div class="domain-row">
+        <input type="text" class="domain-input" id="domainInput" placeholder="https://seudominio.com">
+        <button class="domain-btn" id="activatePageBtn">Ativar Página</button>
+      </div>
+      <div class="domain-status" id="domainStatus">Status: Página não ativada</div>
+    </div>
+
+    <div class="admin-section">
+      <h3>🖼️ Capa & Subtítulo</h3>
+      <div class="form-group">
+        <label>Imagem de Capa</label>
+        <input type="file" id="adminCoverInput" accept="image/*">
+      </div>
+      <div class="form-group">
+        <label>Subtítulo (fixo até nova edição)</label>
+        <input type="text" id="adminSubtitleInput" placeholder="Subtítulo da vitrine">
+      </div>
+    </div>
+
+    <div class="admin-section">
+      <h3>⭐ Pastas Fixas (Admin)</h3>
+      <div class="small-hint">Estas 2 pastas ficam fixas no topo da Home. Somente você pode editar.</div>
+      <div id="fixedFoldersAdminList" style="display:flex; flex-direction:column; gap:12px;"></div>
+    </div>
+
+    <div class="admin-section">
+      <h3>📢 Banners Atrativos</h3>
+      <div class="small-hint">O banner fica fixo na Home abaixo de cada 2 posts até você fazer uma nova edição.</div>
+      
+      <div id="adStatusBox" class="ad-status-box" style="display:none;">
+        <div class="ad-status-row">
+          <div class="ad-status-info" id="adStatusInfo">📢 Banner ativo e fixo na Home</div>
+        </div>
+        <button class="ad-remove-btn" id="adRemoveBtn">🗑️ Remover banner</button>
+      </div>
+
+      <div class="form-group">
+        <label>Imagem ou Vídeo (até 7s)</label>
+        <input type="file" id="adminAdInput" accept="image/*,video/*">
+        <div class="small-hint">Selecione imagem ou vídeo de até 7 segundos.</div>
+      </div>
+      <div class="form-group">
+        <label>Link do botão "Atrativos Usuários"</label>
+        <input type="text" id="adminAdLinkInput" placeholder="Instagram, TikTok, Shopee ou WhatsApp">
+        <div class="small-hint">Ex: instagram.com/usuario, tiktok.com/@usuario, shopee.com.br/... ou qualquer número de WhatsApp</div>
+      </div>
+    </div>
+
+    <div class="admin-section">
+      <h3>⏱️ Times (Controle dos Relógios)</h3>
+      <div class="small-hint">Adicione 10 min por vez. Limite máximo: 120 min.</div>
+      <div class="times-control" id="timesControl"></div>
+    </div>
+
+    <button class="save-btn" id="adminSaveBtn">💾 Salvar Alterações</button>
+    <div class="back-link" id="adminBackLink">← Voltar para Home</div>
+  </div>
+
+  <!-- ========== FORM PAGE (Agent Edit) ========== -->
+  <div id="formPage" class="page">
+    <div class="form-container">
+      <h2 style="font-weight:800; margin-bottom:8px;">📁 Gerenciar Pastas dos Agentes</h2>
+      <h3 style="margin-top:12px; font-weight:700; font-size:1rem; color:#343a40;">Pastas dos Agentes (20)</h3>
+      <div id="foldersGrid" class="folders-grid"></div>
+      <div class="back-link" id="backToHomeLink">← Voltar para Home</div>
+    </div>
+  </div>
+
+  <!-- ========== MODALS ========== -->
+  <div id="agentAuthModal" class="modal">
+    <div class="modal-content">
+      <button class="close-modal" id="closeAuthModal">&times;</button>
+      <h3 style="margin-bottom:8px;">🔒 Acesso à Pasta <span id="authFolderId"></span></h3>
+      <p class="small-hint" style="margin-bottom:16px;">Insira seus dados para editar esta pasta.</p>
+      <div class="form-group">
+        <label>Email do Agente</label>
+        <input type="email" id="agentEmailInput" placeholder="agente@exemplo.com">
+      </div>
+      <div class="form-group">
+        <label>Telefone do Agente</label>
+        <input type="tel" id="agentPhoneInput" placeholder="(00) 00000-0000">
+      </div>
+      <button class="save-btn" id="confirmAgentBtn">Acessar Pasta</button>
+    </div>
+  </div>
+
+  <div id="fieldEditModal" class="modal">
+    <div class="modal-content modal-content-large">
+      <button class="close-modal" id="closeFieldModal">&times;</button>
+      <h3 style="margin-bottom:4px;">📝 Editando Pasta <span id="editFolderId"></span></h3>
+      <p class="small-hint" style="margin-bottom:20px;">Agente: <span id="editAgentInfo"></span></p>
+      
+      <div class="form-group">
+        <label>Imagens (até 6)</label>
+        <input type="file" id="modalImagesInput" accept="image/*" multiple>
+        <div class="small-hint">Selecione até 6 imagens. Para substituir, selecione novamente.</div>
+      </div>
+      
+      <div class="form-group">
+        <label>Vídeo (até 21 segundos)</label>
+        <input type="file" id="modalVideoInput" accept="video/*">
+      </div>
+      
+      <div class="form-group">
+        <label>Título da imagem</label>
+        <input type="text" id="modalTitleInput" placeholder="Título em maiúsculas">
+      </div>
+      
+      <button class="save-btn" id="submitFieldBtn">✅ Enviar para Página de Apresentação</button>
+    </div>
+  </div>
+
+  <div id="fixedFolderEditModal" class="modal">
+    <div class="modal-content modal-content-large">
+      <button class="close-modal" id="closeFixedFolderModal">&times;</button>
+      <h3 style="margin-bottom:4px;">⭐ Editando Pasta Fixa <span id="editFixedFolderId"></span></h3>
+      <p class="small-hint" style="margin-bottom:20px;">Apenas o administrador pode editar esta pasta.</p>
+      
+      <div class="form-group">
+        <label>Imagens (até 6)</label>
+        <input type="file" id="fixedModalImagesInput" accept="image/*" multiple>
+        <div class="small-hint">Selecione até 6 imagens. Para substituir, selecione novamente.</div>
+      </div>
+      
+      <div class="form-group">
+        <label>Vídeo (até 21 segundos)</label>
+        <input type="file" id="fixedModalVideoInput" accept="video/*">
+      </div>
+      
+      <div class="form-group">
+        <label>Título</label>
+        <input type="text" id="fixedModalTitleInput" placeholder="Título em maiúsculas">
+      </div>
+      
+      <button class="save-btn" id="submitFixedFolderBtn">✅ Salvar Pasta Fixa</button>
+    </div>
+  </div>
+
+  <div id="lightbox" class="lightbox">
+    <button class="close-lightbox" id="closeLightbox">&times;</button>
+    <button class="nav-arrow left" id="prevMedia">‹</button>
+    <button class="nav-arrow right" id="nextMedia">›</button>
+    <div class="lightbox-content" id="lightboxContent"></div>
+    <div class="media-counter" id="mediaCounter"></div>
+  </div>
+
+  <!-- ========== BOTTOM NAV ========== -->
+  <div class="bottom-nav" id="bottomNav" style="display:none;">
+    <button class="nav-item active" data-page="home" title="Home">🏠</button>
+    <button class="nav-item" data-page="next" title="Próximo">➕</button>
+    <button class="nav-item" data-page="folders" title="Pastas">📁</button>
+  </div>
+
+  <script>
+    (function() {
+      const ADMIN_KEY = "ihgfeAdmin0316_nmlkjAdmin@2021Admin";
+      const LOCK_DURATION_MS = 24 * 60 * 60 * 1000;
+      const DEFAULT_TIMER_MIN = 60;
+      const MAX_TIMER_MIN = 120;
+      const MAX_VIDEO_DURATION_AGENT = 21;
+      const MAX_VIDEO_DURATION_FIXED = 21;
+      const MAX_COMMENT_LENGTH = 60;
+
+      const state = {
+        cover: null,
+        title: "Título Principal",
+        subtitle: "Subtítulo marcante",
+        adMedia: null,
+        adLink: "",
+        domain: "",
+        isPageActive: false,
+        fields: [],
+        adminFolders: [],
+        welcomeLockClicks: 0,
+        adminAttempts: 0,
+        adminLockedUntil: null
+      };
+
+      for (let i = 0; i < 20; i++) {
+        state.fields.push({
+          id: i + 1,
+          title: "",
+          heartState: 0,
+          likes: 0,
+          images: [],
+          video: null,
+          comments: [],
+          agentEmail: "",
+          agentPhone: "",
+          isCompleted: false,
+          timerEnd: null,
+          timerDurationMin: DEFAULT_TIMER_MIN
+        });
+      }
+
+      state.adminFolders = [
+        { id: '01', title: '', heartState: 0, likes: 0, images: [], video: null, comments: [], isCompleted: false },
+        { id: '02', title: '', heartState: 0, likes: 0, images: [], video: null, comments: [], isCompleted: false }
+      ];
+
+      try {
+        const saved = localStorage.getItem('galleryAppState_v6');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          Object.assign(state, parsed);
+          state.fields.forEach(f => {
+            if (f.timerDurationMin === undefined) f.timerDurationMin = DEFAULT_TIMER_MIN;
+            if (f.comments === undefined) f.comments = [];
+            if (f.likes === undefined) f.likes = 0;
+          });
+          if (!state.adminFolders || state.adminFolders.length < 2) {
+            state.adminFolders = [
+              { id: '01', title: '', heartState: 0, likes: 0, images: [], video: null, comments: [], isCompleted: false },
+              { id: '02', title: '', heartState: 0, likes: 0, images: [], video: null, comments: [], isCompleted: false }
+            ];
+          }
+          state.adminFolders.forEach(f => {
+            if (f.comments === undefined) f.comments = [];
+            if (f.likes === undefined) f.likes = 0;
+          });
+        }
+        const lockUntil = localStorage.getItem('adminLockedUntil');
+        if (lockUntil) {
+          const ts = parseInt(lockUntil, 10);
+          if (ts > Date.now()) state.adminLockedUntil = ts;
+          else localStorage.removeItem('adminLockedUntil');
+        }
+      } catch(e) { console.warn('Load error', e); }
+
+      function saveState() {
+        try {
+          localStorage.setItem('galleryAppState_v6', JSON.stringify(state));
+        } catch(e) { console.warn('Save error', e); }
+      }
+
+      const welcomePage = document.getElementById('welcomePage');
+      const homePage = document.getElementById('homePage');
+      const foldersPage = document.getElementById('foldersPage');
+      const adminPage = document.getElementById('adminPage');
+      const formPage = document.getElementById('formPage');
+      const bottomNav = document.getElementById('bottomNav');
+
+      const btnVerVitrine = document.getElementById('btnVerVitrine');
+      const adminLockBtn = document.getElementById('adminLockBtn');
+      const adminExclusiveLabel = document.getElementById('adminExclusiveLabel');
+      const adminKeyBox = document.getElementById('adminKeyBox');
+      const adminKeyInput = document.getElementById('adminKeyInput');
+      const adminKeyGo = document.getElementById('adminKeyGo');
+      const adminKeyMsg = document.getElementById('adminKeyMsg');
+      const adminLockedMsg = document.getElementById('adminLockedMsg');
+
+      const coverPreviewMain = document.getElementById('coverPreviewMain');
+      const subtitleDisplay = document.getElementById('subtitleDisplay');
+      const imageGrid = document.getElementById('imageGrid');
+      const foldersTable = document.getElementById('foldersTable');
+      const foldersGrid = document.getElementById('foldersGrid');
+      const fixedFoldersAdminList = document.getElementById('fixedFoldersAdminList');
+
+      const lightbox = document.getElementById('lightbox');
+      const lightboxContent = document.getElementById('lightboxContent');
+      const mediaCounter = document.getElementById('mediaCounter');
+      const closeLightbox = document.getElementById('closeLightbox');
+      const prevMedia = document.getElementById('prevMedia');
+      const nextMedia = document.getElementById('nextMedia');
+
+      const agentAuthModal = document.getElementById('agentAuthModal');
+      const fieldEditModal = document.getElementById('fieldEditModal');
+      const closeAuthModal = document.getElementById('closeAuthModal');
+      const closeFieldModal = document.getElementById('closeFieldModal');
+      const confirmAgentBtn = document.getElementById('confirmAgentBtn');
+      const submitFieldBtn = document.getElementById('submitFieldBtn');
+
+      const fixedFolderEditModal = document.getElementById('fixedFolderEditModal');
+      const closeFixedFolderModal = document.getElementById('closeFixedFolderModal');
+      const submitFixedFolderBtn = document.getElementById('submitFixedFolderBtn');
+
+      const domainInput = document.getElementById('domainInput');
+      const activatePageBtn = document.getElementById('activatePageBtn');
+      const domainStatus = document.getElementById('domainStatus');
+
+      const adStatusBox = document.getElementById('adStatusBox');
+      const adStatusInfo = document.getElementById('adStatusInfo');
+      const adRemoveBtn = document.getElementById('adRemoveBtn');
+
+      let currentMediaSet = [];
+      let currentMediaIndex = 0;
+      let currentEditingFieldIndex = -1;
+      let currentEditingFixedFolderIndex = -1;
+
+      function normalizeAdLink(input) {
+        if (!input) return null;
+        const trimmed = input.trim();
+        if (!trimmed) return null;
+
+        const onlyDigitsAndSymbols = trimmed.replace(/[\d\s\-\(\)\+\.]/g, '');
+        if (onlyDigitsAndSymbols.length === 0 && /\d/.test(trimmed)) {
+          const digits = trimmed.replace(/\D/g, '');
+          let waNumber = digits;
+          if (digits.length === 10 || digits.length === 11) {
+            waNumber = '55' + digits;
+          }
+          return {
+            type: 'whatsapp',
+            url: `https://wa.me/${waNumber}`,
+            original: trimmed
+          };
+        }
+
+        if (trimmed.includes('instagram.com') || (trimmed.match(/^@?[\w.]+$/i) && !trimmed.includes('.'))) {
+          let url = trimmed;
+          if (url.startsWith('@')) url = url.substring(1);
+          if (!url.includes('instagram.com')) {
+            url = 'https://instagram.com/' + url.replace(/^@/, '');
+          } else if (!url.match(/^https?:\/\//i)) {
+            url = 'https://' + url;
+          }
+          return { type: 'instagram', url: url, original: trimmed };
+        }
+
+        if (trimmed.includes('tiktok.com')) {
+          let url = trimmed;
+          if (!url.match(/^https?:\/\//i)) url = 'https://' + url;
+          return { type: 'tiktok', url: url, original: trimmed };
+        }
+
+        if (trimmed.includes('shopee')) {
+          let url = trimmed;
+          if (!url.match(/^https?:\/\//i)) url = 'https://' + url;
+          return { type: 'shopee', url: url, original: trimmed };
+        }
+
+        let url = trimmed;
+        if (!url.match(/^https?:\/\//i)) url = 'https://' + url;
+        return { type: 'url', url: url, original: trimmed };
+      }
+
+      function isAdActive() {
+        return state.adMedia && state.adLink;
+      }
+
+      function initWelcome() {
+        updateAdminLockUI();
+      }
+
+      function updateAdminLockUI() {
+        if (state.adminLockedUntil && state.adminLockedUntil > Date.now()) {
+          adminLockedMsg.textContent = '🔒 Bloqueado. Tente novamente em ' + formatTimeLeft(state.adminLockedUntil - Date.now());
+          adminLockBtn.disabled = true;
+          adminLockBtn.style.opacity = '0.4';
+        } else {
+          adminLockedMsg.textContent = '';
+          adminLockBtn.disabled = false;
+          adminLockBtn.style.opacity = '1';
+          state.adminLockedUntil = null;
+          localStorage.removeItem('adminLockedUntil');
+        }
+      }
+
+      function formatTimeLeft(ms) {
+        if (ms <= 0) return '00:00:00';
+        const h = Math.floor(ms / 3600000);
+        const m = Math.floor((ms % 3600000) / 60000);
+        const s = Math.floor((ms % 60000) / 1000);
+        return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+      }
+
+      adminLockBtn.addEventListener('click', () => {
+        if (adminLockBtn.disabled) return;
+        state.welcomeLockClicks++;
+        if (state.welcomeLockClicks === 1 || state.welcomeLockClicks === 2) {
+          adminExclusiveLabel.classList.add('show');
+        }
+        if (state.welcomeLockClicks >= 3) {
+          adminExclusiveLabel.classList.add('show');
+          adminKeyBox.classList.add('show');
+          adminKeyInput.focus();
+        }
+      });
+
+      adminKeyGo.addEventListener('click', tryAdminKey);
+      adminKeyInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') tryAdminKey();
+      });
+
+      function tryAdminKey() {
+        if (state.adminLockedUntil && state.adminLockedUntil > Date.now()) {
+          adminKeyMsg.textContent = '🔒 Acesso bloqueado. Aguarde.';
+          adminKeyMsg.style.color = '#ef4444';
+          return;
+        }
+        const key = adminKeyInput.value;
+        if (key === ADMIN_KEY) {
+          adminKeyMsg.textContent = '';
+          state.adminAttempts = 0;
+          adminKeyInput.value = '';
+          adminKeyBox.classList.remove('show');
+          adminExclusiveLabel.classList.remove('show');
+          state.welcomeLockClicks = 0;
+          openAdminPage();
+        } else {
+          state.adminAttempts++;
+          if (state.adminAttempts >= 2) {
+            state.adminLockedUntil = Date.now() + LOCK_DURATION_MS;
+            localStorage.setItem('adminLockedUntil', state.adminLockedUntil);
+            adminKeyMsg.textContent = '❌ Chave inválida. Bloqueado por 24h.';
+            adminKeyMsg.style.color = '#ef4444';
+            adminKeyBox.classList.remove('show');
+            updateAdminLockUI();
+          } else {
+            adminKeyMsg.textContent = `❌ Chave inválida. Tentativa ${state.adminAttempts}/2.`;
+            adminKeyMsg.style.color = '#ef4444';
+          }
+          adminKeyInput.value = '';
+        }
+      }
+
+      btnVerVitrine.addEventListener('click', () => {
+        welcomePage.classList.add('hidden');
+        showPage('home');
+        bottomNav.style.display = 'flex';
+      });
+
+      function showPage(pageName) {
+        [homePage, foldersPage, adminPage, formPage].forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+        if (pageName === 'home') {
+          homePage.classList.add('active');
+          renderMainPage();
+          document.querySelector('.nav-item[data-page="home"]').classList.add('active');
+        } else if (pageName === 'folders') {
+          foldersPage.classList.add('active');
+          renderFoldersTable();
+          document.querySelector('.nav-item[data-page="folders"]').classList.add('active');
+        } else if (pageName === 'admin') {
+          adminPage.classList.add('active');
+          renderAdminPage();
+        } else if (pageName === 'form') {
+          formPage.classList.add('active');
+          renderFoldersGrid();
+        }
+        window.scrollTo(0, 0);
+      }
+
+      function openAdminPage() {
+        welcomePage.classList.add('hidden');
+        bottomNav.style.display = 'flex';
+        showPage('admin');
+      }
+
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.page;
+          if (target === 'home') showPage('home');
+          else if (target === 'folders') showPage('folders');
+          else if (target === 'next') {
+            if (homePage.classList.contains('active')) {
+              window.scrollBy({ top: window.innerHeight * 0.8, behavior: 'smooth' });
+            } else {
+              showPage('home');
+            }
+          }
+        });
+      });
+
+      // ============== HOME PAGE ==============
+      function renderMainPage() {
+        if (state.cover) {
+          coverPreviewMain.innerHTML = `<img src="${state.cover}" alt="capa">`;
+        } else {
+          coverPreviewMain.innerHTML = '📷 Capa';
+        }
+        subtitleDisplay.textContent = state.subtitle || "Subtítulo marcante";
+
+        imageGrid.innerHTML = '';
+
+        const completedFixed = state.adminFolders.filter(f =>
+          f.isCompleted && f.images.length >= 6 && f.video !== null
+        );
+        completedFixed.forEach(folder => {
+          const card = buildFixedCard(folder);
+          imageGrid.appendChild(card);
+        });
+
+        const completedFields = state.fields.filter(f =>
+          f.isCompleted && f.images.length >= 6 && f.video !== null
+        );
+
+        if (completedFields.length === 0 && completedFixed.length === 0) {
+          imageGrid.innerHTML = '<div style="text-align:center; padding:40px; color:#adb5bd; font-weight:600;">Nenhuma pasta completa ainda. Aguarde os agentes preencherem todas as 6 fotos e o vídeo.</div>';
+          return;
+        }
+
+        let cardCount = 0;
+        completedFields.forEach((field, idx) => {
+          const card = buildAgentCard(field);
+          imageGrid.appendChild(card);
+          cardCount++;
+
+          // Inserir banner atrativo após cada 2 cards (fixo até admin editar)
+          if (cardCount % 2 === 0 && isAdActive()) {
+            const adCard = buildAdCard();
+            if (adCard) imageGrid.appendChild(adCard);
+          }
+        });
+      }
+
+      function buildFixedCard(folder) {
+        const card = document.createElement('div');
+        card.className = 'card fixed-card';
+
+        const badge = document.createElement('div');
+        badge.className = 'fixed-badge';
+        badge.textContent = `⭐ Pasta Fixa ${folder.id}`;
+        card.appendChild(badge);
+
+        const mediaArea = document.createElement('div');
+        mediaArea.className = 'media-area';
+
+        if (folder.video) {
+          const videoEl = document.createElement('video');
+          videoEl.className = 'video-player-inline';
+          videoEl.src = folder.video;
+          videoEl.controls = true;
+          videoEl.preload = 'metadata';
+          mediaArea.appendChild(videoEl);
+        }
+        if (folder.images.length > 0) {
+          const gridDiv = document.createElement('div');
+          gridDiv.className = 'thumbnails-grid';
+          folder.images.forEach((imgSrc, i) => {
+            const thumb = document.createElement('div');
+            thumb.className = 'thumbnail-item';
+            thumb.innerHTML = `<img src="${imgSrc}" alt="img ${i+1}">`;
+            thumb.addEventListener('click', (e) => {
+              e.stopPropagation();
+              openMediaLightbox(folder, i);
+            });
+            gridDiv.appendChild(thumb);
+          });
+          mediaArea.appendChild(gridDiv);
+        }
+
+        const titleEl = document.createElement('div');
+        titleEl.className = 'image-title';
+        titleEl.textContent = folder.title ? folder.title.toUpperCase() : `PASTA FIXA ${folder.id}`;
+
+        const actionsDiv = document.createElement('div');
+        actionsDiv.className = 'actions';
+
+        const viewBtn = document.createElement('button');
+        viewBtn.className = 'btn-view';
+        viewBtn.innerHTML = '🔍 Ver mídia';
+        viewBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openMediaLightbox(folder, 0);
+        });
+
+        const likeGroup = document.createElement('div');
+        likeGroup.className = 'like-group';
+        const heartBtn = document.createElement('button');
+        heartBtn.className = 'heart-btn';
+        updateHeartAppearance(heartBtn, folder.heartState);
+        heartBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          folder.heartState = (folder.heartState + 1) % 4;
+          folder.likes = (folder.likes || 0) + 1;
+          updateHeartAppearance(heartBtn, folder.heartState);
+          likeCount.textContent = folder.likes;
+          saveState();
+        });
+        const likeCount = document.createElement('span');
+        likeCount.className = 'like-count';
+        likeCount.textContent = folder.likes || 0;
+        likeGroup.appendChild(heartBtn);
+        likeGroup.appendChild(likeCount);
+
+        actionsDiv.appendChild(viewBtn);
+        actionsDiv.appendChild(likeGroup);
+
+        const commentsSection = buildCommentsSection(folder);
+
+        card.appendChild(mediaArea);
+        card.appendChild(titleEl);
+        card.appendChild(actionsDiv);
+        card.appendChild(commentsSection);
+        return card;
+      }
+
+      function buildAgentCard(field) {
+        const card = document.createElement('div');
+        card.className = 'card';
+
+        const mediaArea = document.createElement('div');
+        mediaArea.className = 'media-area';
+
+        if (field.video) {
+          const videoEl = document.createElement('video');
+          videoEl.className = 'video-player-inline';
+          videoEl.src = field.video;
+          videoEl.controls = true;
+          videoEl.preload = 'metadata';
+          mediaArea.appendChild(videoEl);
+        }
+        if (field.images.length > 0) {
+          const gridDiv = document.createElement('div');
+          gridDiv.className = 'thumbnails-grid';
+          field.images.forEach((imgSrc, i) => {
+            const thumb = document.createElement('div');
+            thumb.className = 'thumbnail-item';
+            thumb.innerHTML = `<img src="${imgSrc}" alt="img ${i+1}">`;
+            thumb.addEventListener('click', (e) => {
+              e.stopPropagation();
+              openMediaLightbox(field, i);
+            });
+            gridDiv.appendChild(thumb);
+          });
+          mediaArea.appendChild(gridDiv);
+        }
+
+        const titleEl = document.createElement('div');
+        titleEl.className = 'image-title';
+        titleEl.textContent = field.title ? field.title.toUpperCase() : `PASTA ${field.id}`;
+
+        const actionsDiv = document.createElement('div');
+        actionsDiv.className = 'actions';
+
+        const viewBtn = document.createElement('button');
+        viewBtn.className = 'btn-view';
+        viewBtn.innerHTML = '🔍 Ver mídia';
+        viewBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openMediaLightbox(field, 0);
+        });
+
+        const likeGroup = document.createElement('div');
+        likeGroup.className = 'like-group';
+        const heartBtn = document.createElement('button');
+        heartBtn.className = 'heart-btn';
+        updateHeartAppearance(heartBtn, field.heartState);
+        heartBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          field.heartState = (field.heartState + 1) % 4;
+          field.likes = (field.likes || 0) + 1;
+          updateHeartAppearance(heartBtn, field.heartState);
+          likeCount.textContent = field.likes;
+          saveState();
+        });
+        const likeCount = document.createElement('span');
+        likeCount.className = 'like-count';
+        likeCount.textContent = field.likes || 0;
+        likeGroup.appendChild(heartBtn);
+        likeGroup.appendChild(likeCount);
+
+        actionsDiv.appendChild(viewBtn);
+        actionsDiv.appendChild(likeGroup);
+
+        const commentsSection = buildCommentsSection(field);
+
+        card.appendChild(mediaArea);
+        card.appendChild(titleEl);
+        card.appendChild(actionsDiv);
+        card.appendChild(commentsSection);
+        return card;
+      }
+
+      // ============== COMMENTS SECTION (vertical list) ==============
+      function buildCommentsSection(item) {
+        const section = document.createElement('div');
+        section.className = 'comments-section';
+
+        const list = document.createElement('div');
+        list.className = 'comments-list';
+
+        if (!item.comments || item.comments.length === 0) {
+          list.innerHTML = '<div class="comments-empty">Nenhum comentário ainda. Seja o primeiro!</div>';
+        } else {
+          item.comments.forEach((cmt, idx) => {
+            const cmtEl = document.createElement('div');
+            cmtEl.className = 'comment-item';
+            cmtEl.innerHTML = `
+              <span class="comment-bullet">▸</span>
+              <span class="comment-text"></span>
+              <button class="comment-del" title="Remover">×</button>
+            `;
+            cmtEl.querySelector('.comment-text').textContent = cmt;
+            cmtEl.querySelector('.comment-del').addEventListener('click', (e) => {
+              e.stopPropagation();
+              item.comments.splice(idx, 1);
+              saveState();
+              renderMainPage();
+            });
+            list.appendChild(cmtEl);
+          });
+          setTimeout(() => { list.scrollTop = list.scrollHeight; }, 50);
+        }
+
+        const inputRow = document.createElement('div');
+        inputRow.className = 'comment-input-row';
+
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.className = 'comment-input';
+        input.placeholder = `Comente... (máx ${MAX_COMMENT_LENGTH})`;
+        input.maxLength = MAX_COMMENT_LENGTH;
+
+        const counter = document.createElement('div');
+        counter.className = 'comment-counter';
+        counter.textContent = `0/${MAX_COMMENT_LENGTH}`;
+
+        input.addEventListener('input', () => {
+          const len = input.value.length;
+          counter.textContent = `${len}/${MAX_COMMENT_LENGTH}`;
+          if (len >= MAX_COMMENT_LENGTH) {
+            counter.style.color = '#ef4444';
+          } else {
+            counter.style.color = '#6c757d';
+          }
+        });
+
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            addBtn.click();
+          }
+        });
+
+        const addBtn = document.createElement('button');
+        addBtn.className = 'comment-add-btn';
+        addBtn.textContent = '+';
+        addBtn.addEventListener('click', () => {
+          const text = input.value.trim();
+          if (!text) return;
+          if (text.length > MAX_COMMENT_LENGTH) {
+            alert(`Comentário deve ter no máximo ${MAX_COMMENT_LENGTH} caracteres.`);
+            return;
+          }
+          if (!item.comments) item.comments = [];
+          item.comments.push(text);
+          saveState();
+          renderMainPage();
+        });
+
+        inputRow.appendChild(input);
+        inputRow.appendChild(addBtn);
+
+        section.appendChild(list);
+        section.appendChild(inputRow);
+        section.appendChild(counter);
+        return section;
+      }
+
+      function buildAdCard() {
+        if (!isAdActive()) return null;
+        const card = document.createElement('div');
+        card.className = 'ad-post-card';
+
+        const header = document.createElement('div');
+        header.className = 'ad-header';
+
+        const label = document.createElement('div');
+        label.className = 'ad-label';
+        label.textContent = '📢 Banner Atrativo';
+
+        header.appendChild(label);
+        card.appendChild(header);
+
+        const mediaBox = document.createElement('div');
+        mediaBox.className = 'ad-media-square';
+        if (state.adMedia.type === 'image') {
+          mediaBox.innerHTML = `<img src="${state.adMedia.src}" alt="banner">`;
+        } else {
+          const v = document.createElement('video');
+          v.src = state.adMedia.src;
+          v.autoplay = true;
+          v.loop = true;
+          v.muted = true;
+          v.playsInline = true;
+          mediaBox.appendChild(v);
+        }
+        card.appendChild(mediaBox);
+
+        const btn = document.createElement('button');
+        btn.className = 'btn-ver-oferta';
+        btn.textContent = '🛍️ atrativos usuários';
+        btn.addEventListener('click', () => {
+          const normalized = normalizeAdLink(state.adLink);
+          if (normalized && normalized.url) {
+            window.open(normalized.url, '_blank', 'noopener,noreferrer');
+          } else {
+            alert('Link inválido ou não configurado.');
+          }
+        });
+        card.appendChild(btn);
+
+        return card;
+      }
+
+      function updateHeartAppearance(btn, stateVal) {
+        btn.classList.remove('pink', 'red', 'gold');
+        if (stateVal === 1) { btn.classList.add('pink'); btn.textContent = '❤️'; }
+        else if (stateVal === 2) { btn.classList.add('red'); btn.textContent = '❤️'; }
+        else if (stateVal === 3) { btn.classList.add('gold'); btn.textContent = '💛'; }
+        else { btn.textContent = '🤍'; }
+      }
+
+      function openMediaLightbox(field, startIndex = 0) {
+        const mediaArray = [];
+        field.images.forEach(src => mediaArray.push({ type: 'image', src }));
+        if (field.video) mediaArray.push({ type: 'video', src: field.video });
+        if (mediaArray.length === 0) return;
+
+        currentMediaSet = mediaArray;
+        currentMediaIndex = Math.min(startIndex, mediaArray.length - 1);
+        showCurrentMedia();
+        lightbox.classList.add('active');
+      }
+
+      function showCurrentMedia() {
+        const item = currentMediaSet[currentMediaIndex];
+        lightboxContent.innerHTML = '';
+        if (item.type === 'image') {
+          const img = document.createElement('img');
+          img.src = item.src;
+          lightboxContent.appendChild(img);
+        } else {
+          const video = document.createElement('video');
+          video.src = item.src;
+          video.controls = true;
+          video.autoplay = true;
+          video.style.maxWidth = '100%';
+          video.style.maxHeight = '85vh';
+          lightboxContent.appendChild(video);
+        }
+        mediaCounter.textContent = `${currentMediaIndex + 1} / ${currentMediaSet.length}`;
+      }
+
+      function closeLightboxFunc() {
+        lightbox.classList.remove('active');
+        lightboxContent.innerHTML = '';
+        currentMediaSet = [];
+      }
+
+      closeLightbox.addEventListener('click', closeLightboxFunc);
+      lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightboxFunc(); });
+      prevMedia.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (currentMediaSet.length > 0) {
+          currentMediaIndex = (currentMediaIndex - 1 + currentMediaSet.length) % currentMediaSet.length;
+          showCurrentMedia();
+        }
+      });
+      nextMedia.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (currentMediaSet.length > 0) {
+          currentMediaIndex = (currentMediaIndex + 1) % currentMediaSet.length;
+          showCurrentMedia();
+        }
+      });
+
+      // ============== FOLDERS TABLE (Public View) ==============
+      function maskEmail(email) {
+        if (!email) return '—';
+        const parts = email.split('@');
+        if (parts.length !== 2) return email;
+        const local = parts[0];
+        const domain = parts[1];
+        const first = local.charAt(0);
+        const stars = '*'.repeat(Math.max(3, local.length - 1));
+        return `${first}${stars}@${domain}`;
+      }
+
+      function maskPhone(phone) {
+        if (!phone) return '—';
+        const digits = phone.replace(/\D/g, '');
+        if (digits.length < 4) return phone;
+        const area = digits.substring(0, 2);
+        const last4 = digits.substring(digits.length - 4);
+        return `(${area}) *******${last4}`;
+      }
+
+      function renderFoldersTable() {
+        foldersTable.innerHTML = '';
+        state.fields.forEach((field, idx) => {
+          const row = document.createElement('div');
+          row.className = 'folder-row';
+
+          const isAvailable = isFolderAvailable(field);
+          const lock = document.createElement('div');
+          lock.className = `folder-lock ${isAvailable ? 'available' : 'unavailable'}`;
+          lock.textContent = isAvailable ? '🔓' : '🔒';
+
+          const info = document.createElement('div');
+          info.className = 'folder-info';
+          info.innerHTML = `
+            <div class="folder-name">Pasta ${field.id}</div>
+            <div class="folder-contact">${maskEmail(field.agentEmail)} • ${maskPhone(field.agentPhone)}</div>
+          `;
+
+          const timer = document.createElement('div');
+          timer.className = 'folder-timer';
+          if (field.timerEnd && field.timerEnd > Date.now()) {
+            const remaining = field.timerEnd - Date.now();
+            const mm = Math.floor(remaining / 60000);
+            const ss = Math.floor((remaining % 60000) / 1000);
+            timer.textContent = `⏱ ${mm}:${String(ss).padStart(2,'0')}`;
+          } else if (field.timerEnd && field.timerEnd <= Date.now()) {
+            releaseFolder(idx);
+            timer.className = 'folder-timer idle';
+            timer.textContent = '✓ Livre';
+          } else {
+            timer.className = 'folder-timer idle';
+            timer.textContent = '—';
+          }
+
+          row.appendChild(lock);
+          row.appendChild(info);
+          row.appendChild(timer);
+
+          row.addEventListener('click', () => {
+            if (!isFolderAvailable(field)) {
+              alert('Esta pasta está em uso por outro agente. Aguarde o tempo expirar.');
+              return;
+            }
+            openAgentAuth(idx);
+          });
+
+          foldersTable.appendChild(row);
+        });
+      }
+
+      function isFolderAvailable(field) {
+        if (!field.timerEnd) return true;
+        return field.timerEnd <= Date.now();
+      }
+
+      function releaseFolder(idx) {
+        const field = state.fields[idx];
+        field.timerEnd = null;
+        field.isCompleted = false;
+        field.title = "";
+        field.images = [];
+        field.video = null;
+        field.comments = [];
+        field.agentEmail = "";
+        field.agentPhone = "";
+        field.heartState = 0;
+        field.likes = 0;
+        saveState();
+      }
+
+      // ============== FOLDERS GRID (Agent Form) ==============
+      function renderFoldersGrid() {
+        foldersGrid.innerHTML = '';
+        state.fields.forEach((field, idx) => {
+          const card = document.createElement('div');
+          card.className = `folder-card ${field.isCompleted ? 'completed' : 'pending'}`;
+          card.innerHTML = `
+            <div class="folder-icon">📁</div>
+            <div class="folder-title">Pasta ${field.id}</div>
+            <div class="folder-status ${field.isCompleted ? 'completed' : 'pending'}">
+              ${field.isCompleted ? '✅ Preenchida' : '⏳ Pendente'}
+            </div>
+          `;
+          card.addEventListener('click', () => openAgentAuth(idx));
+          foldersGrid.appendChild(card);
+        });
+      }
+
+      function openAgentAuth(idx) {
+        currentEditingFieldIndex = idx;
+        document.getElementById('authFolderId').textContent = state.fields[idx].id;
+        document.getElementById('agentEmailInput').value = state.fields[idx].agentEmail || '';
+        document.getElementById('agentPhoneInput').value = state.fields[idx].agentPhone || '';
+        agentAuthModal.classList.add('active');
+      }
+
+      closeAuthModal.addEventListener('click', () => {
+        agentAuthModal.classList.remove('active');
+      });
+
+      confirmAgentBtn.addEventListener('click', () => {
+        const email = document.getElementById('agentEmailInput').value.trim();
+        const phone = document.getElementById('agentPhoneInput').value.trim();
+        if (!email || !phone) {
+          alert('Por favor, preencha email e telefone do agente.');
+          return;
+        }
+        state.fields[currentEditingFieldIndex].agentEmail = email;
+        state.fields[currentEditingFieldIndex].agentPhone = phone;
+        agentAuthModal.classList.remove('active');
+        openFieldEdit(currentEditingFieldIndex);
+      });
+
+      function openFieldEdit(idx) {
+        const field = state.fields[idx];
+        document.getElementById('editFolderId').textContent = field.id;
+        document.getElementById('editAgentInfo').textContent = `${field.agentEmail} | ${field.agentPhone}`;
+        document.getElementById('modalTitleInput').value = field.title || '';
+        document.getElementById('modalImagesInput').value = '';
+        document.getElementById('modalVideoInput').value = '';
+        fieldEditModal.classList.add('active');
+      }
+
+      closeFieldModal.addEventListener('click', () => {
+        fieldEditModal.classList.remove('active');
+      });
+
+      document.getElementById('modalImagesInput').addEventListener('change', function(e) {
+        const files = Array.from(e.target.files);
+        if (files.length > 6) {
+          alert('Você pode selecionar no máximo 6 imagens.');
+          e.target.value = '';
+          return;
+        }
+        const field = state.fields[currentEditingFieldIndex];
+        field.images = [];
+        if (files.length === 0) return;
+        let loaded = 0;
+        files.forEach(file => {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            field.images.push(ev.target.result);
+            loaded++;
+            if (loaded === files.length) saveState();
+          };
+          reader.readAsDataURL(file);
+        });
+      });
+
+      document.getElementById('modalVideoInput').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const videoURL = URL.createObjectURL(file);
+        const tempVideo = document.createElement('video');
+        tempVideo.preload = 'metadata';
+        tempVideo.onloadedmetadata = () => {
+          URL.revokeObjectURL(videoURL);
+          if (tempVideo.duration > MAX_VIDEO_DURATION_AGENT) {
+            alert('O vídeo deve ter no máximo ' + MAX_VIDEO_DURATION_AGENT + ' segundos. Este tem ' + Math.round(tempVideo.duration) + 's.');
+            e.target.value = '';
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            state.fields[currentEditingFieldIndex].video = ev.target.result;
+            saveState();
+          };
+          reader.readAsDataURL(file);
+        };
+        tempVideo.src = videoURL;
+      });
+
+      document.getElementById('modalTitleInput').addEventListener('input', function(e) {
+        state.fields[currentEditingFieldIndex].title = e.target.value;
+      });
+
+      submitFieldBtn.addEventListener('click', () => {
+        const field = state.fields[currentEditingFieldIndex];
+        if (field.images.length < 6 || !field.video) {
+          alert('Para enviar, a pasta precisa ter 6 imagens e 1 vídeo (até ' + MAX_VIDEO_DURATION_AGENT + 's).');
+          return;
+        }
+        field.isCompleted = true;
+        field.timerEnd = Date.now() + (field.timerDurationMin * 60 * 1000);
+        saveState();
+        fieldEditModal.classList.remove('active');
+        renderFoldersGrid();
+        alert('Pasta enviada com sucesso! O relógio de ' + field.timerDurationMin + ' min foi ativado.');
+      });
+
+      document.getElementById('backToHomeLink').addEventListener('click', () => {
+        showPage('home');
+      });
+
+      // ============== FIXED FOLDERS (Admin) ==============
+      function renderFixedFoldersAdmin() {
+        fixedFoldersAdminList.innerHTML = '';
+        state.adminFolders.forEach((folder, idx) => {
+          const card = document.createElement('div');
+          card.className = 'fixed-folder-admin-card';
+
+          const header = document.createElement('div');
+          header.className = 'fixed-folder-admin-header';
+
+          const title = document.createElement('div');
+          title.className = 'fixed-folder-admin-title';
+          title.textContent = `⭐ Pasta Fixa ${folder.id}`;
+
+          const status = document.createElement('div');
+          status.className = `fixed-folder-admin-status ${folder.isCompleted ? 'completed' : 'pending'}`;
+          status.textContent = folder.isCompleted ? '✅ Publicada' : '⏳ Pendente';
+
+          header.appendChild(title);
+          header.appendChild(status);
+
+          const btn = document.createElement('button');
+          btn.className = 'fixed-folder-admin-btn';
+          btn.textContent = folder.isCompleted ? '✏️ Editar Pasta' : '➕ Preencher Pasta';
+          btn.addEventListener('click', () => openFixedFolderEdit(idx));
+
+          card.appendChild(header);
+          card.appendChild(btn);
+          fixedFoldersAdminList.appendChild(card);
+        });
+      }
+
+      function openFixedFolderEdit(idx) {
+        currentEditingFixedFolderIndex = idx;
+        const folder = state.adminFolders[idx];
+        document.getElementById('editFixedFolderId').textContent = folder.id;
+        document.getElementById('fixedModalTitleInput').value = folder.title || '';
+        document.getElementById('fixedModalImagesInput').value = '';
+        document.getElementById('fixedModalVideoInput').value = '';
+        fixedFolderEditModal.classList.add('active');
+      }
+
+      closeFixedFolderModal.addEventListener('click', () => {
+        fixedFolderEditModal.classList.remove('active');
+      });
+
+      document.getElementById('fixedModalImagesInput').addEventListener('change', function(e) {
+        const files = Array.from(e.target.files);
+        if (files.length > 6) {
+          alert('Você pode selecionar no máximo 6 imagens.');
+          e.target.value = '';
+          return;
+        }
+        const folder = state.adminFolders[currentEditingFixedFolderIndex];
+        folder.images = [];
+        if (files.length === 0) return;
+        let loaded = 0;
+        files.forEach(file => {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            folder.images.push(ev.target.result);
+            loaded++;
+            if (loaded === files.length) saveState();
+          };
+          reader.readAsDataURL(file);
+        });
+      });
+
+      document.getElementById('fixedModalVideoInput').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const videoURL = URL.createObjectURL(file);
+        const tempVideo = document.createElement('video');
+        tempVideo.preload = 'metadata';
+        tempVideo.onloadedmetadata = () => {
+          URL.revokeObjectURL(videoURL);
+          if (tempVideo.duration > MAX_VIDEO_DURATION_FIXED) {
+            alert('O vídeo deve ter no máximo ' + MAX_VIDEO_DURATION_FIXED + ' segundos. Este tem ' + Math.round(tempVideo.duration) + 's.');
+            e.target.value = '';
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            state.adminFolders[currentEditingFixedFolderIndex].video = ev.target.result;
+            saveState();
+          };
+          reader.readAsDataURL(file);
+        };
+        tempVideo.src = videoURL;
+      });
+
+      document.getElementById('fixedModalTitleInput').addEventListener('input', function(e) {
+        state.adminFolders[currentEditingFixedFolderIndex].title = e.target.value;
+      });
+
+      submitFixedFolderBtn.addEventListener('click', () => {
+        const folder = state.adminFolders[currentEditingFixedFolderIndex];
+        if (folder.images.length < 6 || !folder.video) {
+          alert('Para publicar, a pasta fixa precisa ter 6 imagens e 1 vídeo (até ' + MAX_VIDEO_DURATION_FIXED + 's).');
+          return;
+        }
+        folder.isCompleted = true;
+        saveState();
+        fixedFolderEditModal.classList.remove('active');
+        renderFixedFoldersAdmin();
+        alert('✅ Pasta Fixa ' + folder.id + ' salva e publicada na Home!');
+      });
+
+      // ============== ADMIN PAGE ==============
+      const adminCoverInput = document.getElementById('adminCoverInput');
+      const adminSubtitleInput = document.getElementById('adminSubtitleInput');
+      const adminAdInput = document.getElementById('adminAdInput');
+      const adminAdLinkInput = document.getElementById('adminAdLinkInput');
+      const adminSaveBtn = document.getElementById('adminSaveBtn');
+      const adminBackLink = document.getElementById('adminBackLink');
+      const timesControl = document.getElementById('timesControl');
+
+      function renderAdminPage() {
+        adminSubtitleInput.value = state.subtitle || '';
+        adminAdLinkInput.value = state.adLink || '';
+        domainInput.value = state.domain || '';
+        updateDomainStatus();
+        renderTimesControl();
+        renderFixedFoldersAdmin();
+        updateAdStatusBox();
+      }
+
+      function updateAdStatusBox() {
+        if (isAdActive()) {
+          adStatusBox.style.display = 'flex';
+          adStatusInfo.textContent = '📢 Banner ativo e fixo na Home (aparece a cada 2 posts)';
+        } else {
+          adStatusBox.style.display = 'none';
+        }
+      }
+
+      adRemoveBtn.addEventListener('click', () => {
+        if (confirm('Remover banner atual?')) {
+          state.adMedia = null;
+          state.adLink = "";
+          saveState();
+          updateAdStatusBox();
+          alert('✅ Banner removido.');
+        }
+      });
+
+      function updateDomainStatus() {
+        if (state.isPageActive && state.domain) {
+          domainStatus.textContent = `✅ Página ativada em: ${state.domain}`;
+          domainStatus.style.background = 'rgba(255,255,255,0.3)';
+        } else {
+          domainStatus.textContent = 'Status: Página não ativada';
+          domainStatus.style.background = 'rgba(255,255,255,0.2)';
+        }
+      }
+
+      activatePageBtn.addEventListener('click', () => {
+        const domain = domainInput.value.trim();
+        if (!domain) {
+          alert('Por favor, insira o domínio da página.');
+          return;
+        }
+        state.domain = domain;
+        state.isPageActive = true;
+        saveState();
+        updateDomainStatus();
+        alert(`✅ Página ativada com sucesso!\nDomínio: ${domain}\n\nAgora os usuários podem acessar a home page.`);
+      });
+
+      adminCoverInput.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = (ev) => { state.cover = ev.target.result; };
+          reader.readAsDataURL(file);
+        }
+      });
+
+      adminAdInput.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const isVideo = file.type.startsWith('video/');
+        const isImage = file.type.startsWith('image/');
+
+        if (isVideo) {
+          const url = URL.createObjectURL(file);
+          const v = document.createElement('video');
+          v.preload = 'metadata';
+          v.onloadedmetadata = () => {
+            URL.revokeObjectURL(url);
+            if (v.duration > 7) {
+              alert('Vídeo deve ter no máximo 7 segundos. Este tem ' + Math.round(v.duration) + 's.');
+              e.target.value = '';
+              return;
+            }
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+              state.adMedia = { type: 'video', src: ev.target.result };
+              saveState();
+              updateAdStatusBox();
+            };
+            reader.readAsDataURL(file);
+          };
+          v.src = url;
+        } else if (isImage) {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            state.adMedia = { type: 'image', src: ev.target.result };
+            saveState();
+            updateAdStatusBox();
+          };
+          reader.readAsDataURL(file);
+        } else {
+          alert('Formato inválido.');
+          e.target.value = '';
+        }
+      });
+
+      function renderTimesControl() {
+        timesControl.innerHTML = '';
+        state.fields.forEach((field, idx) => {
+          const row = document.createElement('div');
+          row.className = 'times-row';
+
+          const label = document.createElement('div');
+          label.innerHTML = `<strong>Pasta ${field.id}</strong><br><small style="color:#6b7280;">Atual: ${field.timerDurationMin} min</small>`;
+
+          const addBtn = document.createElement('button');
+          addBtn.className = 'times-btn';
+          addBtn.textContent = '+10 min';
+          addBtn.disabled = field.timerDurationMin >= MAX_TIMER_MIN;
+          addBtn.addEventListener('click', () => {
+            if (field.timerDurationMin < MAX_TIMER_MIN) {
+              field.timerDurationMin = Math.min(MAX_TIMER_MIN, field.timerDurationMin + 10);
+              if (field.timerEnd && field.timerEnd > Date.now()) {
+                field.timerEnd += 10 * 60 * 1000;
+              }
+              saveState();
+              renderTimesControl();
+            }
+          });
+
+          const resetBtn = document.createElement('button');
+          resetBtn.className = 'times-btn reset';
+          resetBtn.textContent = 'Liberar';
+          resetBtn.addEventListener('click', () => {
+            if (confirm('Liberar pasta ' + field.id + ' agora?')) {
+              releaseFolder(idx);
+              renderTimesControl();
+            }
+          });
+
+          row.appendChild(label);
+          row.appendChild(addBtn);
+          row.appendChild(resetBtn);
+          timesControl.appendChild(row);
+        });
+      }
+
+      adminSaveBtn.addEventListener('click', () => {
+        state.subtitle = adminSubtitleInput.value.trim() || 'Subtítulo marcante';
+        state.adLink = adminAdLinkInput.value.trim();
+        saveState();
+        alert('✅ Alterações salvas! O banner ficará fixo até você editá-lo novamente.');
+        showPage('home');
+      });
+
+      adminBackLink.addEventListener('click', () => {
+        state.subtitle = adminSubtitleInput.value.trim() || 'Subtítulo marcante';
+        state.adLink = adminAdLinkInput.value.trim();
+        saveState();
+        showPage('home');
+      });
+
+      // ============== TIMER TICK (1s) ==============
+      setInterval(() => {
+        if (!welcomePage.classList.contains('hidden')) {
+          updateAdminLockUI();
+        }
+        if (foldersPage.classList.contains('active')) {
+          renderFoldersTable();
+        }
+        // Verificar expiração de pastas
+        state.fields.forEach((f, idx) => {
+          if (f.timerEnd && f.timerEnd <= Date.now() && f.isCompleted) {
+            releaseFolder(idx);
+          }
+        });
+      }, 1000);
+
+      initWelcome();
+
+    })();
+  </script>
+</body>
+</html>
